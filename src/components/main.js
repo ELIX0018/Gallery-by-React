@@ -132,6 +132,118 @@ var GalleryByReactApp = React.createClass({
 		}
 	},
 
+	maxUserImages: 5,
+
+	/*
+	 * 处理图片上传
+	 */
+	handleImageUpload: function(e) {
+		var file = e.target.files[0];
+		if (!file || !file.type.match('image.*')) {
+			return;
+		}
+
+		var reader = new FileReader();
+		reader.onload = function(e) {
+			var userImages = this.state.userImages.slice();
+			var replacedIndices = this.state.replacedIndices.slice();
+
+			// 找到第一个未被替换的图片索引
+			var originalIndex = -1;
+			for (var i = 0; i < imageData.length; i++) {
+				if (replacedIndices.indexOf(i) === -1) {
+					originalIndex = i;
+					break;
+				}
+			}
+
+			// 如果还有可用的位置（用户图片数小于5，且有未被替换的原始图片）
+			if (userImages.length < this.maxUserImages && originalIndex !== -1) {
+				var userImage = {
+					imageURL: e.target.result,
+					title: '用户上传',
+					desc: '用户自定义上传的图片',
+					originalIndex: originalIndex,
+					isUserImage: true
+				};
+
+				userImages.push(userImage);
+				replacedIndices.push(originalIndex);
+
+				this.setState({
+					userImages: userImages,
+					replacedIndices: replacedIndices
+				});
+			}
+		}.bind(this);
+		reader.readAsDataURL(file);
+
+		// 重置input，以便可以再次选择同一文件
+		e.target.value = '';
+	},
+
+	/*
+	 * 点击用户图片按钮
+	 */
+	handleUserImageClick: function(userIndex) {
+		var userImages = this.state.userImages;
+		if (userIndex < userImages.length) {
+			var userImage = userImages[userIndex];
+			var originalIndex = userImage.originalIndex;
+			// 找到用户图片在合并数组中的索引
+			var displayIndex = this.getDisplayIndexByOriginalIndex(originalIndex);
+			if (displayIndex !== -1) {
+				this.rearrange(displayIndex);
+			}
+		}
+	},
+
+	/*
+	 * 根据原始索引获取显示索引
+	 */
+	getDisplayIndexByOriginalIndex: function(originalIndex) {
+		var displayData = this.getDisplayData();
+		for (var i = 0; i < displayData.length; i++) {
+			if (displayData[i].originalIndex === originalIndex) {
+				return i;
+			}
+		}
+		return -1;
+	},
+
+	/*
+	 * 获取合并后用于显示的数据
+	 */
+	getDisplayData: function() {
+		var displayData = [];
+		var replacedIndices = this.state.replacedIndices || [];
+		var userImages = this.state.userImages || [];
+
+		// 首先添加所有原始图片，标记是否被替换
+		for (var i = 0; i < imageData.length; i++) {
+			var isReplaced = replacedIndices.indexOf(i) !== -1;
+			var imageItem = Object.assign({}, imageData[i]);
+			imageItem.originalIndex = i;
+			imageItem.isReplaced = isReplaced;
+			imageItem.isUserImage = false;
+
+			if (isReplaced) {
+				// 找到对应的用户图片
+				for (var j = 0; j < userImages.length; j++) {
+					if (userImages[j].originalIndex === i) {
+						imageItem = Object.assign({}, userImages[j]);
+						imageItem.isUserImage = true;
+						break;
+					}
+				}
+			}
+
+			displayData.push(imageItem);
+		}
+
+		return displayData;
+	},
+
 	/*
 	 * 翻转图片
 	 * @param index输入当前被执行inverse操作的图片对应的图片信息数组的index值
@@ -256,7 +368,9 @@ var GalleryByReactApp = React.createClass({
  					// 图片是否居中
  					isCenter: false
  				}*/
- 			]
+ 			],
+			userImages: [],
+			replacedIndices: []
  		};
  	},
 
@@ -302,9 +416,12 @@ var GalleryByReactApp = React.createClass({
 	render: function(){
 
 		var controllerUnits = [],
-			imgFigures = [];
+			imgFigures = [],
+			userImages = this.state.userImages,
+			replacedIndices = this.state.replacedIndices,
+			displayData = this.getDisplayData();
 
-		imageData.forEach(function(value, index){
+		displayData.forEach(function(value, index){
 			if (!this.state.imgsArrangeArr[index]) {
 				this.state.imgsArrangeArr[index] = {
 					pos: {
@@ -319,8 +436,47 @@ var GalleryByReactApp = React.createClass({
 
 			imgFigures.push(<ImgFigure key={index} data={value} ref={'imgFigure' + index} arrange = {this.state.imgsArrangeArr[index]} inverse={this.inverse(index)} center={this.center(index)} />);
 
-			controllerUnits.push(<ControllerUnits key={index} arrange={this.state.imgsArrangeArr[index]} inverse={this.inverse(index)} center={this.center(index)} />)
+			// 只有未被替换的原始图片才显示控制按钮
+			if (!value.isReplaced) {
+				controllerUnits.push(<ControllerUnits key={index} arrange={this.state.imgsArrangeArr[index]} inverse={this.inverse(index)} center={this.center(index)} />);
+			}
 		}.bind(this));
+
+		// 添加用户图片的控制按钮
+		var userImageButtons = [];
+		for (var i = 0; i < userImages.length; i++) {
+			var userImage = userImages[i];
+			var userIndex = this.getDisplayIndexByOriginalIndex(userImage.originalIndex);
+			if (userIndex !== -1) {
+				userImageButtons.push(
+					<span 
+						key={'user-' + i} 
+						className="controller-unit user-controller-unit"
+						data-user-index={i}
+						onClick={this.center(userIndex)}
+					>
+						<img src={userImage.imageURL} alt="用户图片" />
+					</span>
+				);
+			}
+		}
+
+		// 添加上传按钮（如果用户图片数小于5）
+		var uploadButton = null;
+		if (userImages.length < this.maxUserImages) {
+			uploadButton = (
+				<span className="controller-unit upload-controller-unit">
+					<input 
+						type="file" 
+						accept="image/*" 
+						onChange={this.handleImageUpload}
+						id="image-upload-input"
+						style={{display: 'none'}}
+					/>
+					<label htmlFor="image-upload-input" className="upload-label">+</label>
+				</span>
+			);
+		}
 
 		return (
 			<section className="stage" ref="stage">
@@ -329,6 +485,8 @@ var GalleryByReactApp = React.createClass({
 				</section>
 				<nav className="controller-nav">
 					{controllerUnits}
+					{userImageButtons}
+					{uploadButton}
 				</nav>
 			</section>
 		);
