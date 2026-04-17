@@ -222,20 +222,25 @@ var GalleryByReactApp = React.createClass({
 		// 首先添加所有原始图片，标记是否被替换
 		for (var i = 0; i < imageData.length; i++) {
 			var isReplaced = replacedIndices.indexOf(i) !== -1;
-			var imageItem = Object.assign({}, imageData[i]);
-			imageItem.originalIndex = i;
-			imageItem.isReplaced = isReplaced;
-			imageItem.isUserImage = false;
+			var imageItem;
 
 			if (isReplaced) {
 				// 找到对应的用户图片
 				for (var j = 0; j < userImages.length; j++) {
 					if (userImages[j].originalIndex === i) {
 						imageItem = Object.assign({}, userImages[j]);
+						imageItem.originalIndex = i;
+						imageItem.isReplaced = true;
 						imageItem.isUserImage = true;
 						break;
 					}
 				}
+			} else {
+				// 使用原始图片
+				imageItem = Object.assign({}, imageData[i]);
+				imageItem.originalIndex = i;
+				imageItem.isReplaced = false;
+				imageItem.isUserImage = false;
 			}
 
 			displayData.push(imageItem);
