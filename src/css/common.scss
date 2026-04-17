@@ -67,6 +67,13 @@ html, body {
 			&.is-inverse {
 				transform: translate(320px) rotateY(180deg);
 			}
+
+			img {
+				width: 100%;
+				height: 240px;
+				object-fit: cover;
+				display: block;
+			}
 		}
 		figcaption {
 			text-align: center;
@@ -157,6 +164,87 @@ html, body {
 				}
 			}
 		}
+	}
+}
+/* 用户图片按钮样式 */
+.controller-unit.user-controller-unit {
+	background: #ffffff;
+	overflow: hidden;
+	position: relative;
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 50%;
+		position: relative;
+		z-index: 0;
+	}
+
+	&.is-center {
+		background: #ffffff;
+		transform: scale(1);
+		box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+
+		/* 半透明覆盖层 - 提示点击切换 */
+		&::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.5);
+			border-radius: 50%;
+			z-index: 1;
+		}
+
+		/* 切换图标 - 半透明效果 */
+		&::after {
+			content: '\e699';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			color: rgba(255, 255, 255, 0.8);
+			font-size: 18px;
+			font-family: 'iconfont';
+			line-height: 1;
+			z-index: 2;
+		}
+
+		&.is-inverse {
+			transform: rotateY(180deg);
+
+			&::before,
+			&::after {
+				transform: translate(-50%, -50%) rotateY(180deg);
+			}
+		}
+	}
+}
+
+/* 上传按钮样式 */
+.controller-unit.upload-controller-unit {
+	background: #666666;
+	position: relative;
+	transition: background-color .3s, transform .6s ease-in-out;
+
+	&:hover {
+		background: #888888;
+		transform: scale(.6);
+	}
+
+	.upload-label {
+		display: block;
+		width: 100%;
+		height: 100%;
+		color: #ffffff;
+		font-size: 24px;
+		line-height: 30px;
+		text-align: center;
+		cursor: pointer;
+		font-weight: bold;
 	}
 }
 /* controller -- end */
