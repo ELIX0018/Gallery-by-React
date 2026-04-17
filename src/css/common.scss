@@ -67,6 +67,13 @@ html, body {
 			&.is-inverse {
 				transform: translate(320px) rotateY(180deg);
 			}
+
+			img {
+				width: 100%;
+				height: 240px;
+				object-fit: cover;
+				display: block;
+			}
 		}
 		figcaption {
 			text-align: center;
@@ -157,6 +164,53 @@ html, body {
 				}
 			}
 		}
+	}
+}
+/* 用户图片按钮样式 */
+.controller-unit.user-controller-unit {
+	background: #ffffff;
+	overflow: hidden;
+	position: relative;
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 50%;
+	}
+
+	&.is-center {
+		background: #ffffff;
+		transform: scale(1);
+		box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+
+		&::after {
+			content: none;
+		}
+	}
+}
+
+/* 上传按钮样式 */
+.controller-unit.upload-controller-unit {
+	background: #666666;
+	position: relative;
+	transition: background-color .3s, transform .6s ease-in-out;
+
+	&:hover {
+		background: #888888;
+		transform: scale(.6);
+	}
+
+	.upload-label {
+		display: block;
+		width: 100%;
+		height: 100%;
+		color: #ffffff;
+		font-size: 24px;
+		line-height: 30px;
+		text-align: center;
+		cursor: pointer;
+		font-weight: bold;
 	}
 }
 /* controller -- end */
