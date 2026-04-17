@@ -453,12 +453,35 @@ var GalleryByReactApp = React.createClass({
 			var userImage = userImages[i];
 			var userIndex = this.getDisplayIndexByOriginalIndex(userImage.originalIndex);
 			if (userIndex !== -1) {
+				var userArrange = this.state.imgsArrangeArr[userIndex] || {};
+				var isUserCenter = userArrange.isCenter;
+				var isUserInverse = userArrange.isInverse;
+				
+				var userButtonClass = 'controller-unit user-controller-unit';
+				if (isUserCenter) {
+					userButtonClass += ' is-center';
+					if (isUserInverse) {
+						userButtonClass += ' is-inverse';
+					}
+				}
+
 				userImageButtons.push(
 					<span 
 						key={'user-' + i} 
-						className="controller-unit user-controller-unit"
+						className={userButtonClass}
 						data-user-index={i}
-						onClick={this.center(userIndex)}
+						onClick={function(idx) {
+							return function(e) {
+								var arrange = this.state.imgsArrangeArr[idx];
+								if (arrange && arrange.isCenter) {
+									this.inverse(idx)();
+								} else {
+									this.center(idx)();
+								}
+								e.stopPropagation();
+								e.preventDefault();
+							}.bind(this);
+						}.bind(this)(userIndex)}
 					>
 						<img src={userImage.imageURL} alt="用户图片" />
 					</span>
